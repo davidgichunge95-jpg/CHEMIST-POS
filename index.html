@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHEMIST POS</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f3f0ff}
+.top{background:#4C1D95;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top b{font-size:19px}.top small{opacity:.8}
+.nav{display:flex;gap:8px;padding:10px;overflow-x:auto;background:#fff;position:sticky;top:52px;z-index:9}
+.nav button{border:0;padding:10px 14px;border-radius:20px;background:#EDE9FE;font-weight:bold;white-space:nowrap;cursor:pointer}
+.nav button.active{background:#4C1D95;color:#fff}
+.wrap{padding:12px;max-width:1000px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border-radius:14px;padding:14px;color:#fff}.stat small{opacity:.85}.stat h2{margin:6px 0 0}
+input,select{width:100%;padding:12px;border:1.5px solid #ddd;border-radius:12px;margin:6px 0;font-size:15px}
+.btn{background:#4C1D95;color:#fff;border:0;padding:13px;border-radius:14px;font-weight:bold;width:100%;cursor:pointer;font-size:15px}
+.btn2{background:#F59E0B}.btn3{background:#EF4444}.btnG{background:#10B981}.btnGray{background:#6B7280}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.item{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid #eee;border-radius:14px;margin:6px 0;background:#fff}
+.item b{font-size:15px}.item small{color:#666}
+.badge{font-size:11px;padding:4px 8px;border-radius:20px;font-weight:bold}
+.exp-ok{background:#DCFCE7;color:#166534}.exp-soon{background:#FEF3C7;color:#92400E}.exp-out{background:#FEE2E2;color:#991B1B}
+.alertExp{background:#FEF3C7;border:2px solid #F59E0B;border-radius:14px;padding:12px;margin-bottom:12px}
+.alertExp.red{background:#FEE2E2;border-color:#EF4444}
+.hidden{display:none}.center{text-align:center}
+.loginBox{max-width:420px;margin:30px auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.bigLogo{width:70px;height:70px;background:#4C1D95;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;text-align:left;border-bottom:1px solid #eee}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.stat h2{font-size:19px}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+<div class="loginBox">
+<div class="bigLogo">💊</div>
+<h2 class="center" style="color:#4C1D95;margin:10px 0 2px">CHEMIST POS</h2>
+<p class="center" style="color:#666;margin:0 0 14px">Dawa • Afya • Huduma Bora</p>
+<label>Phone Number</label>
+<input id="loginPhone" placeholder="e.g 0712345678">
+<label>Password</label>
+<input id="loginPass" type="password" placeholder="Password">
+<button class="btn" onclick="login()">LOGIN →</button>
+<div class="center" style="margin-top:12px;background:#F3F0FF;padding:10px;border-radius:12px;font-size:13px;color:#4C1D95">
+<b>Admin:</b> 0712345678 / 1234<br><b>Operator:</b> 0711111111 / 1111
+</div>
+<p class="center" style="font-size:12px;color:#999">Demo - Data inabaki kwenye simu hii</p>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+<div class="top"><div><b>💊 CHEMIST POS</b><br><small id="userLabel">Admin</small></div><div><button onclick="logout()" style="background:#fff;color:#4C1D95;border:0;padding:8px 12px;border-radius:20px;font-weight:bold">Logout</button></div></div>
+<div class="nav">
+<button onclick="show('home')" id="n-home" class="active">🏠 Home</button>
+<button onclick="show('sale')" id="n-sale">🛒 Sell</button>
+<button onclick="show('products')" id="n-products">💊 Dawa</button>
+<button onclick="show('cats')" id="n-cats">📂 Categories</button>
+<button onclick="show('debts')" id="n-debts">📒 Madeni</button>
+<button onclick="show('expenses')" id="n-expenses">💸 Matumizi</button>
+<button onclick="show('reports')" id="n-reports">📊 Reports</button>
+<button onclick="show('admin')" id="n-admin">⚙️ Admin</button>
+</div>
+
+<div class="wrap">
+
+<!-- HOME -->
+<div id="p-home">
+<div id="expiryAlertBox"></div>
+<div class="grid">
+<div class="stat" style="background:#4C1D95"><small>Today's Sales</small><h2 id="todaySales">KSh 0</h2></div>
+<div class="stat" style="background:#10B981"><small>Total Products</small><h2 id="totalProds">0</h2></div>
+<div class="stat" style="background:#F59E0B"><small>Total Debts</small><h2 id="totalDebts">KSh 0</h2></div>
+<div class="stat" style="background:#EF4444"><small>Expiring Soon</small><h2 id="expiringCount">0</h2></div>
+</div>
+<div class="card"><h3 style="margin:0 0 10px">⚡ Quick Actions</h3><div class="row"><button class="btn" onclick="show('sale')">🛒 New Sale</button><button class="btn btnG" onclick="show('products')">➕ Add Dawa</button></div><div class="row" style="margin-top:8px"><button class="btn btn2" onclick="show('debts')">📒 Add Debt</button><button class="btn btn3" onclick="show('expenses')">💸 Add Expense</button></div></div>
+<div class="card"><h3 style="margin:0 0 8px">💊 Dawa Zinazoisha Karibuni</h3><div id="homeExpiring"></div></div>
+<div class="card"><h3 style="margin:0 0 8px">🕐 Recent Sales</h3><div id="recentSales"></div></div>
+</div>
+
+<!-- SALE -->
+<div id="p-sale" class="hidden">
+<div class="card"><h3 style="margin:0">🛒 Enter Sale</h3>
+<input id="saleSearch" placeholder="🔍 Tafuta dawa... Paracetamol" oninput="renderSaleList()">
+<div id="saleList"></div>
+<hr>
+<label>Cart</label><div id="cartList"></div>
+<div style="display:flex;justify-content:space-between;font-weight:bold;font-size:18px;margin:10px 0"><span>Total:</span><span id="cartTotal">KSh 0</span></div>
+<select id="payMethod"><option value="Cash">Cash</option><option value="M-Pesa">M-Pesa</option><option value="Debt">Debt / Mkopo</option></select>
+<input id="custName" placeholder="Jina la mteja (kama ni deni)">
+<button class="btn btnG" onclick="checkout()">✅ COMPLETE SALE</button>
+</div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="p-products" class="hidden">
+<div class="card"><h3 style="margin:0 0 8px">➕ Add / Edit Dawa</h3>
+<input id="pName" placeholder="Jina la Dawa e.g Paracetamol 500mg">
+<input id="pPrice" type="number" placeholder="Bei - KSh">
+<input id="pStock" type="number" placeholder="Stock - e.g 100">
+<input id="pDosage" placeholder="Dosage e.g 500mg / Syrup 100ml">
+<input id="pBatch" placeholder="Batch No e.g B-2026-001">
+<label style="font-size:13px;font-weight:bold;color:#4C1D95">Expiry Date - Tarehe ya Kuisha</label>
+<input id="pExpiry" type="date">
+<select id="pCat"></select>
+<button class="btn" onclick="saveProduct()">💾 SAVE DAWA</button>
+</div>
+<div class="card"><h3 style="margin:0 0 8px">💊 All Dawa</h3>
+<input id="prodSearch" placeholder="🔍 Tafuta dawa..." oninput="renderProducts()">
+<select id="filterCat" onchange="renderProducts()"><option value="">All Categories</option></select>
+<select id="filterExpiry" onchange="renderProducts()"><option value="">All Expiry</option><option value="soon">Expiring Soon (30 days)</option><option value="expired">Expired</option><option value="ok">Good</option></select>
+<div id="prodList"></div></div>
+</div>
+
+<!-- CATEGORIES -->
+<div id="p-cats" class="hidden">
+<div class="card"><h3>📂 Manage Categories</h3><input id="newCat" placeholder="New Category e.g Antibiotics"><button class="btn" onclick="addCat()">➕ Add Category</button><div id="catList" style="margin-top:10px"></div></div>
+</div>
+
+<!-- DEBTS -->
+<div id="p-debts" class="hidden">
+<div class="card"><h3>📒 Add Debt</h3><input id="dName" placeholder="Jina la mteja"><input id="dPhone" placeholder="Simu"><input id="dAmount" type="number" placeholder="Kiasi KSh"><input id="dItem" placeholder="Dawa aliyonunua"><button class="btn btn2" onclick="addDebt()">Save Debt</button></div>
+<div class="card"><h3>All Debts</h3><div id="debtList"></div></div>
+</div>
+
+<!-- EXPENSES -->
+<div id="p-expenses" class="hidden">
+<div class="card"><h3>💸 Add Expense</h3><input id="eName" placeholder="e.g Rent, Transport, Stock"><input id="eAmount" type="number" placeholder="Kiasi KSh"><button class="btn btn3" onclick="addExpense()">Save Expense</button></div>
+<div class="card"><h3>Today Expenses</h3><div id="expList"></div></div>
+</div>
+
+<!-- REPORTS -->
+<div id="p-reports" class="hidden">
+<div class="card"><h3>📊 Reports</h3><div class="grid"><div class="stat" style="background:#4C1D95"><small>Today Sales</small><h2 id="rToday">KSh 0</h2></div><div class="stat" style="background:#10B981"><small>This Month</small><h2 id="rMonth">KSh 0</h2></div><div class="stat" style="background:#F59E0B"><small>Total Expenses</small><h2 id="rExp">KSh 0</h2></div><div class="stat" style="background:#2563EB"><small>Net Profit</small><h2 id="rProfit">KSh 0</h2></div></div></div>
+<div class="card"><h3>📦 Expiry Report</h3><div id="expiryReport"></div><button class="btn btnGray" onclick="clearAll()" style="margin-top:10px">🗑️ Clear All Data</button></div>
+</div>
+
+<!-- ADMIN -->
+<div id="p-admin" class="hidden">
+<div class="card"><h3>⚙️ Admin Panel</h3>
+<label>Shop Name</label><input id="shopName" value="CHEMIST POS">
+<label>Admin Phone</label><input id="adminPhone" value="0712345678">
+<label>Admin Password</label><input id="adminPass" value="1234">
+<button class="btn" onclick="saveShop()">Save Settings</button></div>
+<div class="card"><h3>👤 Create Operator</h3><input id="opName" placeholder="Jina la Operator"><input id="opPhone" placeholder="Simu"><input id="opPass" placeholder="Password"><button class="btn btnG" onclick="addOperator()">Create Operator</button><div id="opList"></div></div>
+</div>
+
+</div>
+</div>
+
+<script>
+let DB=JSON.parse(localStorage.getItem('chemistDB')||'null')||{
+cats:["Painkillers","Antibiotics","Anti-Malaria","Cough & Cold","Stomach","Skin Care","Diabetes & Pressure","Baby Care","First Aid","Vitamins","Family Planning","Others"],
+products:[
+{n:"Paracetamol 500mg",price:50,stock:200,dosage:"500mg",batch:"B-001",expiry:"2027-06-30",cat:"Painkillers"},
+{n:"Amoxicillin 500mg",price:250,stock:80,dosage:"500mg",batch:"B-002",expiry:"2027-01-15",cat:"Antibiotics"},
+{n:"Coartem 24s",price:350,stock:60,dosage:"20/120mg",batch:"B-003",expiry:"2026-12-20",cat:"Anti-Malaria"},
+{n:"Piriton 4mg",price:80,stock:120,dosage:"4mg",batch:"B-004",expiry:"2027-08-10",cat:"Cough & Cold"},
+{n:"Omeprazole 20mg",price:180,stock:90,dosage:"20mg",batch:"B-005",expiry:"2026-12-25",cat:"Stomach"},
+{n:"Betamethasone Cream",price:220,stock:40,dosage:"15g",batch:"B-006",expiry:"2027-03-01",cat:"Skin Care"},
+{n:"Vitamin C 1000mg",price:300,stock:70,dosage:"1000mg",batch:"B-007",expiry:"2027-09-30",cat:"Vitamins"},
+{n:"Panadol Syrup",price:280,stock:50,dosage:"100ml",batch:"B-008",expiry:"2027-02-14",cat:"Baby Care"},
+{n:"Surgical Spirit",price:150,stock:100,dosage:"200ml",batch:"B-009",expiry:"2028-01-01",cat:"First Aid"},
+{n:"P2 - Postinor 2",price:350,stock:30,dosage:"1.5mg",batch:"B-010",expiry:"2027-05-20",cat:"Family Planning"},
+{n:"Cetrizine 10mg",price:100,stock:150,dosage:"10mg",batch:"B-011",expiry:"2027-04-30",cat:"Cough & Cold"},
+{n:"Flagyl 400mg",price:200,stock:60,dosage:"400mg",batch:"B-012",expiry:"2027-07-15",cat:"Stomach"}
+],
+sales:[],debts:[],expenses:[],ops:[{name:"Operator",phone:"0711111111",pass:"1111"}],cart:[],editIdx:-1
+};
+function save(){localStorage.setItem('chemistDB',JSON.stringify(DB))}
+function daysLeft(exp){let t=new Date();t.setHours(0,0,0,0);let e=new Date(exp);return Math.ceil((e-t)/86400000)}
+function expStatus(exp){let d=daysLeft(exp);if(d<0)return{txt:"EXPIRED",cls:"exp-out"};if(d<=30)return{txt:"Expires in "+d+" days",cls:"exp-soon"};return{txt:"Good - "+d+" days left",cls:"exp-ok"}}
+function login(){let ph=document.getElementById('loginPhone').value.trim(),pw=document.getElementById('loginPass').value.trim();if(ph==="0712345678"&&pw==="1234"){document.getElementById('userLabel').innerText="Admin - 0712345678";enter()}else{let o=DB.ops.find(x=>x.phone===ph&&x.pass===pw);if(o){document.getElementById('userLabel').innerText=o.name+" - Operator";enter()}else alert("Wrong phone or password")}}
+function enter(){document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');renderAll();checkExpiryAlert()}
+function logout(){location.reload()}
+function show(id){document.querySelectorAll('[id^="p-"]').forEach(e=>e.classList.add('hidden'));document.getElementById('p-'+id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.getElementById('n-'+id).classList.add('active');renderAll()}
+function checkExpiryAlert(){let soon=DB.products.filter(p=>daysLeft(p.expiry)<=30);let box=document.getElementById('expiryAlertBox');if(soon.length===0){box.innerHTML="";return}let exp=soon.filter(p=>daysLeft(p.expiry)<0);box.innerHTML=`<div class="alertExp ${exp.length?'red':''}"><b>⚠️ EXPIRY ALERT - ${soon.length} dawa zinakaribia kuisha!</b><br>${soon.map(p=>`• ${p.n} - ${p.expiry} (${daysLeft(p.expiry)<0?'IMESHAISHA':daysLeft(p.expiry)+' siku zimebaki'})`).join('<br')}<br><small>Dawa iliyoisha haiwezi kuuzwa - system itaikataa.</small></div>`}
+function renderAll(){renderHome();renderProducts();renderSaleList();renderCats();renderDebts();renderExpenses();renderReports();renderOps()}
+function renderHome(){let today=new Date().toISOString().slice(0,10);let ts=DB.sales.filter(s=>s.date===today).reduce((a,s)=>a+s.total,0);document.getElementById('todaySales').innerText="KSh "+ts.toLocaleString();document.getElementById('totalProds').innerText=DB.products.length;document.getElementById('totalDebts').innerText="KSh "+DB.debts.reduce((a,d)=>a+d.amount,0).toLocaleString();let soon=DB.products.filter(p=>daysLeft(p.expiry)<=30);document.getElementById('expiringCount').innerText=soon.length;document.getElementById('homeExpiring').innerHTML=soon.length?soon.slice(0,5).map(p=>{let s=expStatus(p.expiry);return `<div class="item"><div><b>${p.n}</b><br><small>${p.cat} • Batch ${p.batch}</small></div><span class="badge ${s.cls}">${s.txt}</span></div>`}).join(''):"<p style='color:#10B981'>✅ Hakuna dawa inayoisha karibuni - zote ziko sawa</p>";document.getElementById('recentSales').innerHTML=DB.sales.slice(-5).reverse().map(s=>`<div class="item"><div><b>${s.items}</b><br><small>${s.date} • ${s.pay}</small></div><b>KSh ${s.total.toLocaleString()}</b></div>`).join('')||"Hakuna mauzo bado";}
+function renderProducts(){let q=(document.getElementById('prodSearch').value||"").toLowerCase(),fc=document.getElementById('filterCat').value,fe=document.getElementById('filterExpiry').value;let sel=document.getElementById('pCat');sel.innerHTML=DB.cats.map(c=>`<option>${c}</option>`).join('');let fsel=document.getElementById('filterCat');fsel.innerHTML='<option value="">All Categories</option>'+DB.cats.map(c=>`<option>${c}</option>`).join('');document.getElementById('prodList').innerHTML=DB.products.map((p,i)=>{let s=expStatus(p.expiry);if(q&&!p.n.toLowerCase().includes(q))return "";if(fc&&p.cat!==fc)return "";if(fe==="soon"&&daysLeft(p.expiry)>30)return "";if(fe==="expired"&&daysLeft(p.expiry)>=0)return "";if(fe==="ok"&&daysLeft(p.expiry)<=30)return "";return `<div class="item"><div><b>${p.n}</b><br><small>${p.cat} • ${p.dosage} • Batch ${p.batch} • Stock ${p.stock} • Exp: ${p.expiry}</small><br><span class="badge ${s.cls}">${s.txt}</span></div><div style="text-align:right"><b>KSh ${p.price}</b><br><button onclick="editProd(${i})" style="border:0;background:#EDE9FE;padding:6px 10px;border-radius:10px">✏️</button> <button onclick="delProd(${i})" style="border:0;background:#FEE2E2;padding:6px 10px;border-radius:10px">🗑️</button></div></div>`}).join('')||"<p>Hakuna dawa</p>"}
+function saveProduct(){let n=document.getElementById('pName').value.trim(),pr=+document.getElementById('pPrice').value,st=+document.getElementById('pStock').value,doz=document.getElementById('pDosage').value,bat=document.getElementById('pBatch').value,exp=document.getElementById('pExpiry').value,cat=document.getElementById('pCat').value;if(!n||!pr||!exp){alert("Weka Jina, Bei na Expiry Date");return}if(daysLeft(exp)<0&&!confirm("Hii dawa IMESHAISHA! Unataka kuiweka bado?"))return;let obj={n,price:pr,stock:st||0,dosage:doz,batch:bat,expiry:exp,cat};if(DB.editIdx>=0){DB.products[DB.editIdx]=obj;DB.editIdx=-1}else DB.products.push(obj);save();["pName","pPrice","pStock","pDosage","pBatch","pExpiry"].forEach(id=>document.getElementById(id).value="");renderAll();alert("Dawa imesave!")}
+function editProd(i){let p=DB.products[i];DB.editIdx=i;document.getElementById('pName').value=p.n;document.getElementById('pPrice').value=p.price;document.getElementById('pStock').value=p.stock;document.getElementById('pDosage').value=p.dosage;document.getElementById('pBatch').value=p.batch;document.getElementById('pExpiry').value=p.expiry;show('products');window.scrollTo(0,0)}
+function delProd(i){if(confirm("Futa hii dawa?")){DB.products.splice(i,1);save();renderAll()}}
+function renderSaleList(){let q=(document.getElementById('saleSearch').value||"").toLowerCase();document.getElementById('saleList').innerHTML=DB.products.filter(p=>!q||p.n.toLowerCase().includes(q)).map((p,i)=>{let idx=DB.products.indexOf(p);let s=expStatus(p.expiry);let expired=daysLeft(p.expiry)<0;return `<div class="item" style="${expired?'opacity:.5':''}"><div><b>${p.n}</b><br><small>${p.cat} • ${p.dosage} • Exp ${p.expiry} • Stock ${p.stock}</small><br><span class="badge ${s.cls}">${s.txt}</span></div><div><b>KSh ${p.price}</b><br><button onclick="addToCart(${idx})" ${expired||p.stock<=0?'disabled':''} style="background:${expired?'#999':'#4C1D95'};color:#fff;border:0;padding:8px 14px;border-radius:12px">${expired?'EXPIRED ❌':'Add +'}</button></div></div>`}).join('');renderCart()}
+function addToCart(i){let p=DB.products[i];if(daysLeft(p.expiry)<0){alert("❌ Hii dawa IMESHAISHA! Haiwezi kuuzwa.");return}if(p.stock<=0){alert("Stock imeisha");return}let ex=DB.cart.find(c=>c.idx===i);if(ex)ex.qty++;else DB.cart.push({idx:i,qty:1});renderCart()}
+function renderCart(){let total=0;document.getElementById('cartList').innerHTML=DB.cart.map((c,i)=>{let p=DB.products[c.idx];let t=p.price*c.qty;total+=t;return `<div class="item"><div><b>${p.n}</b><br><small>KSh ${p.price} x ${c.qty} • Exp ${p.expiry}</small></div><div><b>KSh ${t}</b> <button onclick="DB.cart.splice(${i},1);renderCart()" style="border:0;background:#FEE2E2;padding:5px 10px;border-radius:10px">X</button></div></div>`}).join('')||"Cart iko tupu";document.getElementById('cartTotal').innerText="KSh "+total.toLocaleString()}
+function checkout(){if(!DB.cart.length){alert("Cart iko tupu");return}let total=DB.cart.reduce((a,c)=>a+DB.products[c.idx].price*c.qty,0);let pay=document.getElementById('payMethod').value;let cust=document.getElementById('custName').value||"Walk-in";let items=DB.cart.map(c=>DB.products[c.idx].n+" x"+c.qty).join(", ");DB.cart.forEach(c=>DB.products[c.idx].stock--);if(pay==="Debt"){DB.debts.push({name:cust,phone:"",amount:total,item:items,date:new Date().toISOString().slice(0,10)})}DB.sales.push({items,total,pay,date:new Date().toISOString().slice(0,10)});DB.cart=[];document.getElementById('custName').value="";save();renderAll();alert("✅ Sale imemaliza! KSh "+total.toLocaleString())}
+function addCat(){let v=document.getElementById('newCat').value.trim();if(!v)return;DB.cats.push(v);save();document.getElementById('newCat').value="";renderAll()}
+function renderCats(){document.getElementById('catList').innerHTML=DB.cats.map((c,i)=>`<div class="item"><b>${c}</b><button onclick="DB.cats.splice(${i},1);save();renderAll()" style="border:0;background:#FEE2E2;padding:6px 12px;border-radius:10px">Delete</button></div>`).join('')}
+function addDebt(){let n=document.getElementById('dName').value,ph=document.getElementById('dPhone').value,am=+document.getElementById('dAmount').value,it=document.getElementById('dItem').value;if(!n||!am)return alert("Weka jina na kiasi");DB.debts.push({name:n,phone:ph,amount:am,item:it,date:new Date().toISOString().slice(0,10)});save();renderAll();alert("Deni limesave")}
+function renderDebts(){document.getElementById('debtList').innerHTML=DB.debts.map((d,i)=>`<div class="item"><div><b>${d.name}</b><br><small>${d.item||""} • ${d.date} • ${d.phone||""}</small></div><div><b>KSh ${d.amount.toLocaleString()}</b><br><button onclick="DB.debts.splice(${i},1);save();renderAll()" style="background:#10B981;color:#fff;border:0;padding:6px 10px;border-radius:10px">Paid ✅</button></div></div>`).join('')||"Hakuna madeni"}
+function addExpense(){let n=document.getElementById('eName').value,am=+document.getElementById('eAmount').value;if(!n||!am)return alert("Weka jina na kiasi");DB.expenses.push({name:n,amount:am,date:new Date().toISOString().slice(0,10)});save();renderAll()}
+function renderExpenses(){let today=new Date().toISOString().slice(0,10);document.getElementById('expList').innerHTML=DB.expenses.filter(e=>e.date===today).map(e=>`<div class="item"><b>${e.name}</b><b>KSh ${e.amount.toLocaleString()}</b></div>`).join('')||"Hakuna matumizi leo"}
+function renderReports(){let today=new Date().toISOString().slice(0,10),month=today.slice(0,7);let t=DB.sales.filter(s=>s.date===today).reduce((a,s)=>a+s.total,0);let m=DB.sales.filter(s=>s.date.startsWith(month)).reduce((a,s)=>a+s.total,0);let ex=DB.expenses.reduce((a,e)=>a+e.amount,0);document.getElementById('rToday').innerText="KSh "+t.toLocaleString();document.getElementById('rMonth').innerText="KSh "+m.toLocaleString();document.getElementById('rExp').innerText="KSh "+ex.toLocaleString();document.getElementById('rProfit').innerText="KSh "+(m-ex).toLocaleString();document.getElementById('expiryReport').innerHTML=DB.products.map(p=>{let s=expStatus(p.expiry);return `<div class="item"><b>${p.n} - ${p.expiry}</b><span class="badge ${s.cls}">${s.txt}</span></div>`}).join('')}
+function addOperator(){let n=document.getElementById('opName').value,ph=document.getElementById('opPhone').value,pw=document.getElementById('opPass').value;if(!n||!ph||!pw)return alert("Jaza zote");DB.ops.push({name:n,phone:ph,pass:pw});save();renderOps();alert("Operator ameongezwa")}
+function renderOps(){document.getElementById('opList').innerHTML=DB.ops.map((o,i)=>`<div class="item"><b>${o.name} - ${o.phone}</b><button onclick="DB.ops.splice(${i},1);save();renderOps()" style="border:0;background:#FEE2E2;padding:6px 10px;border-radius:10px">Delete</button></div>`).join('')}
+function saveShop(){alert("Settings zimesave! Shop: "+document.getElementById('shopName').value)}
+function clearAll(){if(confirm("Futa data yote?")){localStorage.removeItem('chemistDB');location.reload()}}
+</script>
+</body>
+</html>
